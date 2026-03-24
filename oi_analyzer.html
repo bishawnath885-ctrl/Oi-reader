@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="OI Analyzer">
+<meta name="theme-color" content="#ffffff">
+<title>NSE OI Analyzer</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f5;color:#1a1a1a;min-height:100vh;padding-bottom:40px}
+
+  .header{background:#fff;border-bottom:1px solid #e5e5e5;padding:16px 20px;position:sticky;top:0;z-index:10}
+  .header h1{font-size:17px;font-weight:600;color:#1a1a1a}
+  .header p{font-size:12px;color:#888;margin-top:2px}
+
+  .container{padding:16px}
+
+  .hint{background:#fff8e6;border:1px solid #fcd34d;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:13px;color:#92400e;line-height:1.6}
+  .hint a{color:#1d4ed8;text-decoration:none;font-weight:500}
+
+  .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,0.07)}
+  .card-title{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{margin-bottom:10px}
+  .field:last-child{margin-bottom:0}
+  .field label{display:block;font-size:13px;color:#555;margin-bottom:5px;font-weight:500}
+  .field input,.field select{width:100%;height:44px;border:1.5px solid #e0e0e0;border-radius:10px;padding:0 12px;font-size:15px;color:#1a1a1a;background:#fafafa;outline:none;appearance:none;-webkit-appearance:none}
+  .field input:focus,.field select:focus{border-color:#3b82f6;background:#fff}
+  .field .hint-text{font-size:11px;color:#aaa;margin-top:4px}
+
+  .btn{width:100%;height:50px;background:#1a1a1a;color:#fff;border:none;border-radius:14px;font-size:16px;font-weight:600;cursor:pointer;margin-bottom:20px;letter-spacing:.01em}
+  .btn:active{opacity:.85;transform:scale(.99)}
+
+  .result{display:none}
+
+  .metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .metric{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,0.07)}
+  .metric-label{font-size:11px;color:#888;margin-bottom:4px}
+  .metric-val{font-size:22px;font-weight:700}
+  .metric-val.g{color:#059669}.metric-val.r{color:#dc2626}.metric-val.a{color:#d97706}
+
+  .signal-card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,0.07)}
+  .signal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .signal-sym{font-size:15px;font-weight:600;color:#1a1a1a}
+  .badge{font-size:14px;font-weight:700;padding:6px 18px;border-radius:20px}
+  .badge.buy{background:#d1fae5;color:#065f46}
+  .badge.sell{background:#fee2e2;color:#991b1b}
+  .badge.neutral{background:#f3f4f6;color:#4b5563}
+  .reasons{font-size:13px;color:#555;line-height:1.8}
+  .reasons span{display:block}
+  .reasons span::before{content:"→ "}
+
+  .levels{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .level{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,0.07)}
+  .level-lbl{font-size:11px;font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+  .level-val{font-size:20px;font-weight:700}
+  .sup .level-lbl,.sup .level-val{color:#059669}
+  .res .level-lbl,.res .level-val{color:#dc2626}
+  .level-sub{font-size:11px;color:#aaa;margin-top:3px}
+
+  .setup{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,0.07)}
+  .setup-title{font-size:13px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px}
+  .setup-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f0f0f0;font-size:14px}
+  .setup-row:last-child{border-bottom:none}
+  .setup-key{color:#888}
+  .setup-val{font-weight:600;color:#1a1a1a}
+
+  .pcr-bar-bg{height:5px;background:#e5e7eb;border-radius:3px;margin-top:6px;overflow:hidden}
+  .pcr-bar-fill{height:100%;border-radius:3px;transition:width .4s}
+
+  .reminder{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 14px;font-size:13px;color:#1e40af;line-height:1.6}
+  .reminder strong{font-weight:600}
+
+  .reset-btn{width:100%;height:44px;background:#fff;color:#555;border:1.5px solid #e0e0e0;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;margin-top:10px}
+  .reset-btn:active{background:#f5f5f5}
+
+  select option{font-size:15px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>NSE OI Analyzer</h1>
+  <p>Enter OI data from NSE · Get instant signal</p>
+</div>
+
+<div class="container">
+
+  <div class="hint">
+    Open <a href="https://www.nseindia.com/option-chain" target="_blank">nseindia.com/option-chain</a> or <a href="https://sensibull.com" target="_blank">sensibull.com</a>, pick your stock and fill in the 7 numbers below.
+  </div>
+
+  <div class="card">
+    <p class="card-title">Step 1 — Stock & price</p>
+    <div class="two-col">
+      <div class="field">
+        <label>Stock / Index</label>
+        <select id="sym">
+          <optgroup label="Indices">
+            <option>NIFTY</option>
+            <option>BANKNIFTY</option>
+            <option>FINNIFTY</option>
+            <option>MIDCPNIFTY</option>
+          </optgroup>
+          <optgroup label="F&O Stocks">
+            <option>RELIANCE</option>
+            <option>TCS</option>
+            <option>HDFCBANK</option>
+            <option>ICICIBANK</option>
+            <option>INFY</option>
+            <option>SBIN</option>
+            <option>AXISBANK</option>
+            <option>KOTAKBANK</option>
+            <option>BAJFINANCE</option>
+            <option>WIPRO</option>
+            <option>LT</option>
+            <option>MARUTI</option>
+            <option>TATAMOTORS</option>
+            <option>TATASTEEL</option>
+            <option>BHARTIARTL</option>
+            <option>ITC</option>
+            <option>SUNPHARMA</option>
+            <option>TITAN</option>
+            <option>ADANIENT</option>
+            <option>ADANIPORTS</option>
+            <option>NTPC</option>
+            <option>ONGC</option>
+            <option>JSWSTEEL</option>
+            <option>TECHM</option>
+            <option>ULTRACEMCO</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="field">
+        <label>Current price (₹)</label>
+        <input type="number" id="price" placeholder="e.g. 22400" inputmode="decimal">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title">Step 2 — Total OI</p>
+    <div class="two-col">
+      <div class="field">
+        <label>Total CE OI</label>
+        <input type="number" id="total_ce" placeholder="e.g. 8500000" inputmode="numeric">
+        <p class="hint-text">Sum of all call OI</p>
+      </div>
+      <div class="field">
+        <label>Total PE OI</label>
+        <input type="number" id="total_pe" placeholder="e.g. 10200000" inputmode="numeric">
+        <p class="hint-text">Sum of all put OI</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title">Step 3 — OI change at ATM strike</p>
+    <p style="font-size:12px;color:#aaa;margin-bottom:10px">Strike closest to current price → note Change in OI column</p>
+    <div class="two-col">
+      <div class="field">
+        <label>CE OI change</label>
+        <input type="number" id="ce_chng" placeholder="e.g. -25000" inputmode="numeric">
+        <p class="hint-text">Negative = unwinding</p>
+      </div>
+      <div class="field">
+        <label>PE OI change</label>
+        <input type="number" id="pe_chng" placeholder="e.g. +40000" inputmode="numeric">
+        <p class="hint-text">Positive = buildup</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title">Step 4 — OI walls (highest OI strikes)</p>
+    <div class="two-col">
+      <div class="field">
+        <label>Max CE OI strike (₹)</label>
+        <input type="number" id="ce_wall" placeholder="e.g. 22500" inputmode="decimal">
+        <p class="hint-text">Resistance wall</p>
+      </div>
+      <div class="field">
+        <label>Max PE OI strike (₹)</label>
+        <input type="number" id="pe_wall" placeholder="e.g. 22000" inputmode="decimal">
+        <p class="hint-text">Support wall</p>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn" onclick="analyze()">Analyze now</button>
+
+  <div class="result" id="result">
+
+    <div class="metric-grid" id="metrics"></div>
+    <div class="signal-card" id="sigcard"></div>
+    <div class="levels" id="lvls"></div>
+    <div class="setup" id="setup"></div>
+    <div class="reminder">
+      <strong>Risk reminder:</strong> Never risk more than 1–2% of your capital on one trade. Always use a stop loss. OI data is a guide — confirm with price action before entering.
+    </div>
+    <button class="reset-btn" onclick="reset()">Analyze another stock</button>
+
+  </div>
+
+</div>
+
+<script>
+function fmt(n){
+  const a=Math.abs(n);
+  if(a>=10000000) return (n/10000000).toFixed(2)+'Cr';
+  if(a>=100000) return (n/100000).toFixed(2)+'L';
+  if(a>=1000) return (n/1000).toFixed(1)+'K';
+  return String(n);
+}
+function inr(n){return '₹'+parseFloat(n).toLocaleString('en-IN');}
+
+function analyze(){
+  const sym=document.getElementById('sym').value;
+  const price=parseFloat(document.getElementById('price').value);
+  const tce=parseFloat(document.getElementById('total_ce').value);
+  const tpe=parseFloat(document.getElementById('total_pe').value);
+  const ce_chng=parseFloat(document.getElementById('ce_chng').value);
+  const pe_chng=parseFloat(document.getElementById('pe_chng').value);
+  const ce_wall=parseFloat(document.getElementById('ce_wall').value);
+  const pe_wall=parseFloat(document.getElementById('pe_wall').value);
+
+  if([price,tce,tpe,ce_chng,pe_chng,ce_wall,pe_wall].some(isNaN)){
+    alert('Please fill in all 7 fields before analyzing.');
+    return;
+  }
+
+  const pcr=parseFloat((tpe/tce).toFixed(2));
+  let bull=0,bear=0,reasons=[];
+
+  if(pcr>1.2){bull+=2;reasons.push('PCR '+pcr+' — bullish (PE writers defending support)');}
+  else if(pcr<0.8){bear+=2;reasons.push('PCR '+pcr+' — bearish (CE writers capping price)');}
+  else{reasons.push('PCR '+pcr+' — neutral zone (0.8–1.2), wait for clarity');}
+
+  if(ce_chng<0){bull+=2;reasons.push('CE OI unwinding ('+fmt(ce_chng)+') — resistance weakening');}
+  else if(ce_chng>0){bear+=1;reasons.push('CE OI building (+'+fmt(ce_chng)+') — resistance strengthening');}
+
+  if(pe_chng>0){bull+=2;reasons.push('PE OI building (+'+fmt(pe_chng)+') — support strengthening');}
+  else if(pe_chng<0){bear+=2;reasons.push('PE OI unwinding ('+fmt(pe_chng)+') — support weakening');}
+
+  if(price>pe_wall) bull+=1;
+  if(price<ce_wall) bull+=1;
+
+  let signal,bclass;
+  if(bull>=4){signal='BUY';bclass='buy';}
+  else if(bear>=4){signal='SELL';bclass='sell';}
+  else{signal='NEUTRAL';bclass='neutral';}
+
+  const pcrPct=Math.min(Math.max((pcr/2)*100,0),100).toFixed(0);
+  const barCol=pcr>1.2?'#059669':pcr<0.8?'#dc2626':'#d97706';
+  const pcrCls=pcr>1.2?'g':pcr<0.8?'r':'a';
+
+  document.getElementById('metrics').innerHTML=`
+    <div class="metric"><div class="metric-label">Current price</div><div class="metric-val">${inr(price)}</div></div>
+    <div class="metric"><div class="metric-label">PCR ratio</div><div class="metric-val ${pcrCls}">${pcr}</div><div class="pcr-bar-bg"><div class="pcr-bar-fill" style="width:${pcrPct}%;background:${barCol}"></div></div></div>
+    <div class="metric"><div class="metric-label">Total CE OI</div><div class="metric-val r">${fmt(tce)}</div></div>
+    <div class="metric"><div class="metric-label">Total PE OI</div><div class="metric-val g">${fmt(tpe)}</div></div>
+  `;
+
+  document.getElementById('sigcard').innerHTML=`
+    <div class="signal-top">
+      <span class="signal-sym">${sym}</span>
+      <span class="badge ${bclass}">${signal}</span>
+    </div>
+    <div class="reasons">${reasons.map(r=>'<span>'+r+'</span>').join('')}</div>
+  `;
+
+  document.getElementById('lvls').innerHTML=`
+    <div class="level sup">
+      <div class="level-lbl">Support</div>
+      <div class="level-val">${inr(pe_wall)}</div>
+      <div class="level-sub">Max PE OI wall</div>
+    </div>
+    <div class="level res">
+      <div class="level-lbl">Resistance</div>
+      <div class="level-val">${inr(ce_wall)}</div>
+      <div class="level-sub">Max CE OI wall</div>
+    </div>
+  `;
+
+  let setupHtml='<p class="setup-title">Trade setup</p>';
+  if(signal==='BUY'){
+    const entry=(price*1.002).toFixed(1);
+    const sl=(pe_wall*0.998).toFixed(1);
+    const tgt=(ce_wall*0.998).toFixed(1);
+    const risk=Math.abs(entry-sl).toFixed(1);
+    const reward=Math.abs(tgt-entry).toFixed(1);
+    const rr=risk>0?(reward/risk).toFixed(1):'-';
+    setupHtml+=`
+      <div class="setup-row"><span class="setup-key">Entry</span><span class="setup-val" style="color:#059669">${inr(entry)}</span></div>
+      <div class="setup-row"><span class="setup-key">Stop loss</span><span class="setup-val" style="color:#dc2626">${inr(sl)}</span></div>
+      <div class="setup-row"><span class="setup-key">Target</span><span class="setup-val">${inr(tgt)}</span></div>
+      <div class="setup-row"><span class="setup-key">Risk</span><span class="setup-val">₹${risk}</span></div>
+      <div class="setup-row"><span class="setup-key">Reward</span><span class="setup-val">₹${reward}</span></div>
+      <div class="setup-row"><span class="setup-key">Risk : Reward</span><span class="setup-val">1 : ${rr}</span></div>
+    `;
+  } else if(signal==='SELL'){
+    const entry=(price*0.998).toFixed(1);
+    const sl=(ce_wall*1.002).toFixed(1);
+    const tgt=(pe_wall*1.002).toFixed(1);
+    const risk=Math.abs(sl-entry).toFixed(1);
+    const reward=Math.abs(entry-tgt).toFixed(1);
+    const rr=risk>0?(reward/risk).toFixed(1):'-';
+    setupHtml+=`
+      <div class="setup-row"><span class="setup-key">Entry (short)</span><span class="setup-val" style="color:#dc2626">${inr(entry)}</span></div>
+      <div class="setup-row"><span class="setup-key">Stop loss</span><span class="setup-val" style="color:#dc2626">${inr(sl)}</span></div>
+      <div class="setup-row"><span class="setup-key">Target</span><span class="setup-val">${inr(tgt)}</span></div>
+      <div class="setup-row"><span class="setup-key">Risk</span><span class="setup-val">₹${risk}</span></div>
+      <div class="setup-row"><span class="setup-key">Reward</span><span class="setup-val">₹${reward}</span></div>
+      <div class="setup-row"><span class="setup-key">Risk : Reward</span><span class="setup-val">1 : ${rr}</span></div>
+    `;
+  } else {
+    setupHtml+=`<div class="setup-row"><span class="setup-key">Verdict</span><span class="setup-val" style="color:#888;font-size:13px">No trade. Wait for CE OI to unwind + PE OI to build simultaneously.</span></div>`;
+  }
+  document.getElementById('setup').innerHTML=setupHtml;
+
+  const res=document.getElementById('result');
+  res.style.display='block';
+  res.scrollIntoView({behavior:'smooth'});
+}
+
+function reset(){
+  document.getElementById('result').style.display='none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+
+</body>
+</html>
